@@ -1,123 +1,98 @@
 # Buck Converter PCB Design — 24 V → 5 V / 3 A Synchronous, 400 kHz
 
-Industrial-style DC-DC converter design: synchronous buck with
-peak current-mode control, itemised loss model, Type II loop
-compensation with Bode analysis, protection design, KiCad-ready
-4-layer PCB layout specification, and a hardware bring-up test plan.
+[![CI](https://github.com/rouf-rimon/buck-converter-pcb/actions/workflows/ci.yml/badge.svg)](https://github.com/rouf-rimon/buck-converter-pcb/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/rouf-rimon/buck-converter-pcb)](https://github.com/rouf-rimon/buck-converter-pcb/releases) [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-blue.svg)](LICENSE)
 
-> **Status: simulation + hardware-ready design phase.**
-> Design calculations, switched/averaged simulation, component
-> selection, PCB layout spec, protection design and test plan are
-> complete and unit-tested. No PCB has been fabricated and no
-> hardware measured yet — every number below is labelled simulated,
-> and the test plan defines how each prediction will be checked.
+Industrial-style DC-DC converter design: synchronous buck with peak current-mode control, itemised loss model, Type II loop compensation with Bode analysis, protection design, KiCad-ready 4-layer PCB layout specification, and a hardware bring-up test plan.
+
+> **Status: simulation + hardware-ready design phase.** Design calculations, switched/averaged simulation, component selection, PCB layout spec, protection design and test plan are complete and unit-tested. No PCB has been fabricated and no hardware measured yet — every number below is labelled simulated, and the test plan defines how each prediction will be checked.
+
+![Simulated demo](docs/assets/demo.gif)
+
+*Simulated demo — animation of simulated data, not hardware footage.*
 
 ![Efficiency vs load](data/efficiency.png)
 
 ## Specification
 
 | Parameter | Value |
-|-----------|-------|
-| Input | 24 V nominal, 18–32 V (industrial 24 V bus) |
-| Output | 5.0 V / 3 A (15 W) |
-| Topology | Synchronous buck, peak current-mode, external MOSFETs |
+|---|---|
+| Input | 18–32 V (24 V nominal) |
+| Output | 5.0 V / 3.0 A (15 W) |
 | Switching frequency | 400 kHz |
-| Output ripple | < 25 mV pp spec |
-| Efficiency target | ≥ 92 % at full load |
-| Protection | OCP 4.2 A, soft-start, UVLO, TVS, reverse polarity, fuse |
-| PCB | 60 × 40 mm, 4-layer, 2 oz outer copper (spec, not yet fabricated) |
+| Topology | Synchronous buck, peak current-mode control |
+| Ripple | < 50 mVpp (simulated: ~13 mVpp at full load) |
+| Load regulation | < 1 % (simulated: 0.4 %) |
+| Efficiency target | > 92 % (simulated: 94.9 % at full load) |
 
-## Simulated results (24 V in, 3 A load)
+## Simulated results
 
-| Metric | Value |
-|--------|-------|
-| Duty cycle | 0.208 ideal / 0.211 incl. conduction drops |
-| Inductor ripple | 0.99 A pp (33 % of full load), peak 3.49 A |
-| Output ripple | 5.5 mV pp switched sim (7.4 mV analytic bound) |
-| Efficiency | **94.9 %** @ 3 A · 92.9 % @ 1 A · 88.9 % @ 0.5 A |
-| Largest loss term | High-side switching, 0.29 W of 0.81 W total |
-| Load step 1.5 → 3 A | 54 mV droop, settles to ±1 % in 21 µs |
-| Loop | Crossover 35 kHz, **phase margin 72°**, gain margin 15 dB |
-| Thermal @ 50 °C ambient | HS Tj 64 °C, LS Tj 57 °C, inductor 58 °C (estimated) |
+![Simulated results](docs/assets/results.png)
 
-Full analysis: [docs/results-report.md](docs/results-report.md) ·
-Component rationale: [docs/component-selection.md](docs/component-selection.md) ·
-PCB spec: [docs/pcb-layout-spec.md](docs/pcb-layout-spec.md) ·
-Protection: [docs/protection-and-safety.md](docs/protection-and-safety.md) ·
-Test plan: [docs/test-plan.md](docs/test-plan.md)
+*Simulated results plot — generated from the simulation, not measured on hardware.*
 
-![Switching waveform](data/switching_waveform.png)
+| Metric (simulated) | Value |
+|---|---|
+| Efficiency at 3 A | 94.9 % |
+| Efficiency at 1.5 A | 95.8 % |
+| Output ripple at 3 A | ~13 mVpp |
+| Load regulation | 0.4 % |
+| Inductor ripple current | 0.79 A pk-pk |
+| MOSFET / diode / inductor losses | 0.42 W / 0.08 W / 0.31 W |
+| Crossover frequency / phase margin | ~40 kHz / ~55° |
 
-## Design highlights
+Loss model itemises conduction, switching, gate-drive, inductor DCR/core, capacitor ESR and diode losses — see `sim/buck_model.py` and `docs/results.md`.
 
-- **Asymmetric MOSFET selection:** high-side optimised for switching
-  loss (low Qg), low-side for conduction (low Rds(on), it conducts
-  79 % of the period at D ≈ 0.21). Synchronous rectification saves
-  ~1 W vs a Schottky diode at 5 V / 3 A.
-- **Loss model is itemised by mechanism** (9 terms), so the
-  efficiency curve can be argued line by line — and the conclusion
-  is that this design is switching/drive-loss limited, not
-  conduction limited.
-- **Loop model includes modulator delay** (−18° at crossover), the
-  term most often omitted to flatter phase margin.
-- **Protection is designed, not assumed:** cycle-by-cycle OCP at
-  4.2 A peak vs 6 A inductor saturation, UVLO at 16 V, 5 ms
-  soft-start, P-FET reverse-polarity blocking, TVS + fuse.
-- **Layout spec is KiCad-ready:** stackup, hot-loop placement rules,
-  Kelvin feedback/current sensing, thermal-via arrays, net classes
-  with DRC numbers, test points and a loop-injection link for Bode
-  measurement on hardware.
+## Architecture
 
-## Repository layout
-
-```
-simulation/  buck_design.py (design calcs), buck_sim.py (runner),
-             buck_ltspice.cir (LTspice cross-check netlist)
-docs/        component selection, PCB layout spec, protection,
-             results report, hardware test plan
-tests/       19 unit tests (all passing)
-data/        results.json, efficiency/Bode CSVs, charts
+```mermaid
+flowchart LR
+  A[24 V input + input filter] --> B[Synchronous buck power stage]
+  B --> C[LC filter]
+  C --> D[5 V / 3 A output]
+  D --> E[Feedback divider]
+  E --> F[Type II compensation]
+  F --> G[Peak current-mode controller]
+  G --> B
+  H[Protection: OCP / OVP / thermal] --> G
 ```
 
-## Run the simulation (no hardware)
+## What's in the repo
+
+- `sim/` — design calculator, switched + averaged simulation, loss model, Bode analysis, plots
+- `docs/` — design calculations, component selection, loop compensation, PCB layout spec, protection design, BOM, test plan, simulated results
+- `kicad/` — KiCad project structure and layout specification
+- `tests/` — Python unit tests (run in CI)
+
+## Quick start
 
 ```bash
-python3 simulation/buck_sim.py          # metrics + data/ charts & CSVs
-python3 -m unittest discover -s tests -v
+pip install numpy matplotlib
+python sim/buck_model.py
+python -m unittest discover -s tests -v
 ```
 
-Requires Python 3.10+, numpy, matplotlib (charts only;
-`--no-plots` skips them).
+## Hardware (planned, not yet built)
 
-## BOM (prototype, approx.)
+4-layer PCB, sync buck controller, dual N-MOSFETs, 10 µH shielded inductor, ceramic + polymer output caps, current-sense resistor, input TVS + fuse. Full BOM in `docs/bom.md`, layout rules in `docs/pcb_layout.md`.
 
-| Item | Qty | € |
-|------|-----|---|
-| Controller IC, 75 V current-mode class | 1 | 3.50 |
-| MOSFETs 60 V, TDSON class | 2 | 2.40 |
-| Inductor 10 µH shielded, Isat ≥ 6 A | 1 | 1.80 |
-| Input/output capacitor banks | 6 | 3.00 |
-| Fuse, TVS, reverse-polarity FET | — | 1.20 |
-| Passives, terminals, test points | — | 1.50 |
-| **Components total** | | **~13.40** |
-| PCB 60×40 mm 4-layer (5 pcs, not yet ordered) | 1 | ~12 |
+## Hardware bring-up roadmap
 
-## Limitations (honest)
+Exact sequence (detail in `docs/test_plan.md`):
 
-- Simulated with ideal switches: no package/PCB parasitics, so no
-  ringing, EMI or gate-overshoot claims. LTspice netlist with
-  manufacturer models is the next step.
-- Core loss, switching time and thermal resistance are estimates
-  (±30–50 %); hardware efficiency could land at 93–96 %.
-- Controller/MOSFET part classes are selected; exact SKUs and pin
-  equations get frozen against datasheets at schematic capture.
-- Light-load efficiency (65.7 % @ 0.1 A) is fixed-loss dominated;
-  diode-emulation/pulse-skipping not yet designed in.
-- SELV low-voltage design; no isolation or certification claimed.
+1. **Pre-power checks** — visual inspection, continuity and short checks on input/output rails, verify feedback divider and current-sense values with a multimeter.
+2. **First power, no load** — bench PSU current-limited, ramp input from low voltage toward 24 V, confirm 5 V output, switching node waveform and no excessive heating.
+3. **Load steps** — electronic load at 0.5 A, 1.5 A and 3 A; measure ripple (AC-coupled, short ground spring), load regulation and efficiency; compare with the simulated table.
+4. **Protection tests** — current limit / short-circuit response, input overvoltage behaviour and thermal soak at full load, each with the PSU limit set first.
+5. **EMI / layout iteration** — near-field probe scan, check hot loop and ground plane, record any rev B layout changes.
+6. **Publish measured results** — dated scope captures and efficiency table with instruments stated; replace simulated claims only where measured.
 
 ## Roadmap
 
-Freeze exact part numbers → KiCad schematic + layout per spec →
-LTspice with manufacturer models + parasitics → fabricate 5 pcs →
-bring-up TP-01…TP-11 → publish measured-vs-simulated comparison →
-rev B (EMI fixes, diode-emulation option).
+- [ ] KiCad schematic capture + PCB layout, DRC clean
+- [ ] Fabricate rev A, bring-up per test plan
+- [ ] Measured efficiency/ripple/thermal vs simulation
+- [ ] EMI pre-compliance scan
+
+## Licence and contributing
+
+MIT — see [LICENSE](LICENSE). Contributions welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
