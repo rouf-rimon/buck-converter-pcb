@@ -1,0 +1,111 @@
+{
+  "status": "simulated - no hardware built or measured",
+  "spec": {
+    "vin_nom_v": 24.0,
+    "vin_range_v": [
+      18.0,
+      32.0
+    ],
+    "vout_v": 5.0,
+    "iout_max_a": 3.0,
+    "fsw_hz": 400000.0,
+    "inductance_h": 1e-05,
+    "cout_eff_f": 0.000128
+  },
+  "operating_point_24v_3a": {
+    "duty_ideal": 0.20833333333333334,
+    "duty_with_drops": 0.21131250000000001,
+    "inductor_ripple_pp_a": 0.9895833333333334,
+    "inductor_ripple_pct_of_full_load": 32.986111111111114,
+    "peak_inductor_current_a": 3.4947916666666665,
+    "inductor_rms_a": 3.013570351670522,
+    "ccm_boundary_a": 0.4947916666666667,
+    "output_ripple_mv_pp": 7.3638916015625,
+    "output_ripple_capacitive_mv": 2.4159749348958335,
+    "output_ripple_esr_mv": 4.947916666666667,
+    "input_cap_rms_a": 1.2183492931011204,
+    "input_current_avg_a": 0.6585873637760618
+  },
+  "switched_waveform_check": {
+    "i_l_ripple_pp_a": 0.9993262116553034,
+    "i_l_mean_a": 2.9964007489765807,
+    "v_out_ripple_pp_v": 0.005536304333372044,
+    "v_out_mean_v": 5.000619842353451
+  },
+  "efficiency": {
+    "0.1a": 0.6566093316193621,
+    "0.5a": 0.8893240994874129,
+    "1a": 0.9285679390968594,
+    "1.5a": 0.9409239141377695,
+    "2a": 0.9460842180303776,
+    "3a": 0.9490008985543148
+  },
+  "losses_3a_w": {
+    "hs_conduction": 0.02270401566116899,
+    "ls_conduction": 0.057516839674961434,
+    "hs_switching": 0.288,
+    "gate_drive": 0.12,
+    "dead_time": 0.038400000000000004,
+    "inductor_copper": 0.13622409396701393,
+    "inductor_core": 0.08,
+    "capacitor_esr": 0.01525178132233796,
+    "controller_iq": 0.048,
+    "total": 0.8060967306254823
+  },
+  "transient_1p5_to_3a": {
+    "droop_v": 0.05423650873521613,
+    "v_min_v": 4.945763491264784,
+    "overshoot_v": -0.005029495686125429,
+    "settling_1pct_s": 2.074999999999999e-05
+  },
+  "loop": {
+    "crossover_hz": 34999.999457816135,
+    "phase_margin_deg": 72.33511918565796,
+    "gain_margin_db": 15.264638281887592,
+    "plant_pole_hz": 746.0387957432594,
+    "esr_zero_hz": 248679.59858108647
+  },
+  "thermal_50c_ambient": {
+    "t_ambient_c": 50.0,
+    "hs_mosfet": {
+      "power_w": 0.35870401566116894,
+      "rth_ja_c_per_w": 40.0,
+      "t_junction_c": 64.34816062644676
+    },
+    "ls_mosfet": {
+      "power_w": 0.16791683967496143,
+      "rth_ja_c_per_w": 40.0,
+      "t_junction_c": 56.71667358699845
+    },
+    "inductor": {
+      "power_w": 0.21622409396701392,
+      "rth_ja_c_per_w": 35.0,
+      "t_hotspot_c": 57.56784328884549
+    },
+    "total_loss_w": 0.8060967306254823
+  },
+  "setpoints": {
+    "feedback_divider": {
+      "r_top_ideal_ohm": 52500.0,
+      "r_top_e96_ohm": 52300.0,
+      "r_bottom_ohm": 10000.0,
+      "vout_actual_v": 4.984000000000001,
+      "error_pct": -0.3199999999999825
+    },
+    "uvlo_divider": {
+      "v_start_v": 16.0,
+      "r_top_ideal_ohm": 123333.33333333334,
+      "r_bottom_ohm": 10000.0
+    },
+    "soft_start": {
+      "t_ss_s": 0.005,
+      "css_f": 6.25e-08,
+      "cout_inrush_a": 0.12799999999999997
+    },
+    "ocp_sense": {
+      "r_sense_ohm": 0.011904761904761904,
+      "power_at_full_load_w": 0.1081143602912809,
+      "ocp_limit_a": 4.2
+    }
+  }
+}

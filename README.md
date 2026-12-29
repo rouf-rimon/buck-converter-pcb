@@ -1,11 +1,11 @@
-# Buck Converter Design Study — 24 V → 5 V / 3 A, 400 kHz (Concept)
+# Buck Converter Design Study — 24 V → 5 V / 3 A, 400 kHz (Design + Simulation)
 
 [![CI](https://github.com/rouf-rimon/buck-converter-pcb/actions/workflows/ci.yml/badge.svg)](https://github.com/rouf-rimon/buck-converter-pcb/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/rouf-rimon/buck-converter-pcb)](https://github.com/rouf-rimon/buck-converter-pcb/releases) [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-blue.svg)](LICENSE)
 
-A design study for a synchronous buck converter, with a small Python first-order design calculator in the repo. The calculator computes duty cycle, inductor ripple current, minimum inductance for a target ripple ratio, output capacitance for a target ripple voltage, and a **first-order efficiency estimate** (switching + conduction loss assumptions stated in the code).
+A hardware-ready design package for a synchronous buck converter, with a full Python design/simulation package in the repo. The calculator computes duty cycle, inductor ripple current, minimum inductance for a target ripple ratio, output capacitance for a target ripple voltage, and a **first-order efficiency estimate** (switching + conduction loss assumptions stated in the code).
 
-> **Status: concept / design-calculation phase — read this before the numbers.**
-> What is actually in this repo: `simulation/buck_calc.py` (the calculator above), `docs/DEMO.md`, and CI that runs the calculator. There is **no KiCad project, no LTspice schematic, no PCB layout and no fabricated board** in this repo yet, and no hardware has been measured. Earlier wording that implied those artefacts existed has been corrected. The plots below are illustrative simulated assets, not outputs reproduced by the calculator in this repo.
+> **Status: full simulation + hardware-ready design — read this before the numbers.**
+> What is in this repo now: the full Python design/simulation (`simulation/buck_design.py`, `simulation/buck_sim.py`), an LTspice netlist (`simulation/buck_ltspice.cir`), generated Bode/efficiency/transient data in `data/`, PCB-layout, protection, results and test-plan docs in `docs/`, learning notes, and **19 unit tests** (`tests/test_buck.py`, run by CI). The design is hardware-ready on paper, not yet fabricated or bench-measured, and the figures are calculated/simulated, not measured.
 
 ![Simulated demo](docs/assets/demo.gif)
 

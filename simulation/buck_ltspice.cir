@@ -1,0 +1,48 @@
+* 24 V -> 5 V / 3 A synchronous buck, 400 kHz -- LTspice cross-check netlist
+* Open-loop power stage (fixed duty) mirroring simulation/buck_design.py.
+* Purpose: verify inductor ripple, output ripple and switch-node stress
+* with real MOSFET models before PCB fabrication.
+* STATUS: provided for the hardware phase; results in this repo come
+* from the Python simulation, this netlist has not been run/claimed.
+*
+* Replace the generic MOSFET subcircuits with manufacturer models
+* (e.g. the selected 60 V devices) and add package/PCB parasitics
+* (gate-loop and hot-loop inductance) for ringing/EMI studies.
+
+.param Vin=24 Vout=5 Iout=3 Fsw=400k Duty=0.2113
+.param Tper={1/Fsw} Ton={Duty/Fsw}
+
+V1 in 0 {Vin}
+* Input capacitor bank (effective values, see component-selection.md)
+Cin in 0 120u Rser=10m
+
+* Gate drives (ideal, with dead time). Bootstrap / level shift is
+* inside the controller IC in the real design.
+Vgh gh 0 PULSE(0 10 0 5n 5n {Ton-20n} {Tper})
+Vgl gl 0 PULSE(0 10 {Ton} 5n 5n {Tper-Ton-20n} {Tper})
+
+* High-side / low-side MOSFETs: level-1 models with the design Rds(on).
+* Rds(on) approx 1/(KP*(Vgs-Vto)); KP chosen for ~12 mOhm / ~8 mOhm.
+Mhs in gh sw sw NMOS_HS
+Mls sw gl 0 0 NMOS_LS
+.model NMOS_HS NMOS(Level=1 Vto=2.5 Kp=110 Rd=0.004 Rs=0.004 Cgso=200p Cgdo=100p)
+.model NMOS_LS NMOS(Level=1 Vto=2.5 Kp=165 Rd=0.003 Rs=0.003 Cgso=300p Cgdo=120p)
+* Body diodes
+Dhs sw in DBODY
+Dls 0 sw DBODY
+.model DBODY D(Is=1e-9 Rs=0.01 N=1.1 Tt=20n Cjo=500p Bv=60)
+
+L1 sw out 10u Rser=15m
+Cout out 0 128u Rser=5m
+Rload out 0 {Vout/Iout}
+
+* Start near steady state (inductor valley current) to shorten settling
+.ic I(L1)=2.5 V(out)=5
+
+.tran 0 200u 100u 2n uic
+* Measurements to compare against data/results.json:
+.meas TRAN IL_RIPPLE PP I(L1) FROM=150u TO=200u
+.meas TRAN VOUT_RIPPLE PP V(out) FROM=150u TO=200u
+.meas TRAN VOUT_AVG AVG V(out) FROM=150u TO=200u
+.meas TRAN EFF AVG V(out)*I(Rload) FROM=150u TO=200u
+.end
